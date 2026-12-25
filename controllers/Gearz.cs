@@ -1,0 +1,216 @@
+using System;
+using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Linq;
+using Microsoft.AspNetCore.Http;
+using System.IO;
+using cSharp2022.Models;
+
+
+namespace cSharp2022.controllers
+{
+    public class GearController : Controller
+    {
+        private readonly MuhContext _context;
+        // "inject" context service into the constructor.
+        public GearController(MuhContext context)
+        {
+            _context = context;
+        }
+
+
+        [HttpGet("/gear/info/{gearId:int}")]//updated for v6 to avoic circular logic
+        public IActionResult GearInfo(int gearId)
+        {
+            var gear = _context.Gears
+                .Include(g => g.Recs)
+                .Include(g => g.Images)
+                .ThenInclude(i => i.Image)
+                .FirstOrDefault(g => g.GearId == gearId);
+
+            if (gear == null)
+                return NotFound();
+
+            ViewBag.ToolStats = _context.Recs.ToList();
+
+            return View("ToolInfo", gear);
+        }
+
+        [HttpGet("/tools/")]
+        public IActionResult Tools()
+        {
+            var allTools = _context.Gears.ToList();
+            return View(allTools);
+        }
+
+        [HttpGet("/new-tool-form/")]
+        public IActionResult DisplayNewToolForm()
+        {
+            return View("ToolForm");
+        }
+
+        [HttpPost("/post-new-tool/")]
+        //if missing, razor will look for a "form route" "/new-tool-form/" like above
+        public IActionResult PostNewTool(Gear fromForm)
+        {
+            if (ModelState.IsValid)
+            {
+                _context.Add(fromForm);
+                _context.SaveChanges();
+                return RedirectToAction("Tools");
+            }
+            else
+            {
+                return View("AddToolForm");
+            }
+        }
+
+        [HttpGet("/gear/{gearId:int}/")]
+        public IActionResult DisplayEditGearForm(int gearId)
+        {
+            Gear retrievedGear = _context.Gears.FirstOrDefault(i => i.GearId == gearId);
+            return View("ToolEdit", retrievedGear);
+        }
+        
+        //basic add form
+        [HttpGet("/gear/{gearId}/add-photos")]
+        public IActionResult DisplayAddGearPhotosForm(int gearId)
+        {
+            ViewBag.GearId = gearId;
+            return View("AddGearPhotosForm");
+        }
+        
+        [HttpGet("/gear/{imgId}/delete-photo")]
+        public IActionResult DeleteImage(int imgId)
+        {
+            // Find the image in the database
+            var imageToDelete = _context.Images.FirstOrDefault(i => i.Id == imgId);
+
+            // Check if the image exists
+            if (imageToDelete == null)
+                return NotFound($"Image with ID {imgId} not found.");
+
+            // Retrieve the gearId associated with the image
+            var albumEntry = _context.Albums.FirstOrDefault(a => a.ImageId == imgId);
+            if (albumEntry == null)
+                return NotFound($"No gear found associated with the image ID {imgId}.");
+
+            int gearId = albumEntry.GearId;
+
+            try
+            {
+                // Delete the file from the server
+                if (System.IO.File.Exists(imageToDelete.Path))
+                {
+                    System.IO.File.Delete(imageToDelete.Path);
+                }
+                else
+                {
+                    // Log or notify that the file does not exist
+                    Console.WriteLine($"File {imageToDelete.Path} not found on disk.");
+                }
+
+                // Remove the image record from the database
+                _context.Images.Remove(imageToDelete);
+
+                // Remove the album entry linking the image to the gear
+                _context.Albums.Remove(albumEntry);
+
+                // Save the changes to the database
+                _context.SaveChanges();
+
+                // Redirect to the ToolInfo view for the gear
+                return RedirectToAction("GearInfo", new { gearId = gearId });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"An error occurred while deleting the image: {ex.Message}");
+
+                return StatusCode(StatusCodes.Status500InternalServerError, "An error occurred while deleting the image.");
+            }
+        }
+
+        //delete the tool completely
+        [HttpGet("tools/{toolId}/del")]
+        public IActionResult DeleteTool(int toolId)
+        {
+            var x = _context.Gears.FirstOrDefault(c => c.GearId == toolId);
+            if (x == null) return NotFound($"Tool with ID {toolId} not found."); // 404 if doesn't exist
+            _context.Gears.Remove(x);
+            _context.SaveChanges();
+            
+            return RedirectToAction("Tools");
+        }
+        
+        //add photos to tool
+        [HttpPost]
+        public async Task<IActionResult> PostImage(Image image, IFormFile uploadFile, int gearId)
+        
+        {
+            if (uploadFile == null || uploadFile.Length <= 0)
+                return BadRequest("No file");
+
+            var fileName = $"{Guid.NewGuid()}_{Path.GetFileName(uploadFile.FileName)}";
+            var uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/images");
+
+            if (!Directory.Exists(uploadsFolder))
+                Directory.CreateDirectory(uploadsFolder);
+
+            var filePath = Path.Combine(uploadsFolder, fileName);
+
+            image.Path = $"/images/{fileName}";
+
+            _context.Images.Add(image);
+            await _context.SaveChangesAsync(); // image.Id is now valid
+
+            var albumEntry = new Album
+            {
+                GearId = gearId,
+                ImageId = image.Id
+            };
+
+            _context.Albums.Add(albumEntry);
+            await _context.SaveChangesAsync();
+
+            await using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                await uploadFile.CopyToAsync(fileStream);
+            }
+
+            // 🔥 KEY CHANGE: detect AJAX request
+            if (Request.Headers["X-Requested-With"] == "XMLHttpRequest")
+            {
+                return Json(new
+                {
+                    id = image.Id,
+                    url = image.Path
+                });
+            }
+
+            return RedirectToAction("GearInfo", new { gearId = gearId });
+        }
+
+        [HttpPost("update/{id:int}")]
+        public IActionResult UpdateGear(int id, Gear fromForm)
+        {
+            if (ModelState.IsValid)
+            {
+                if (!_context.Gears.Any(d => d.GearId == id))//important! try to understand
+                {
+                    return RedirectToAction("Dash");
+                }
+
+                fromForm.GearId = id;
+                _context.Entry(fromForm).Property("CreatedAt").IsModified = false;
+                _context.Update(fromForm);
+                _context.SaveChanges();
+                return RedirectToAction("GearInfo", new { gearId = id });
+            }
+            else
+            {
+                return View("EditGear");
+            }
+        }
+    }
+}

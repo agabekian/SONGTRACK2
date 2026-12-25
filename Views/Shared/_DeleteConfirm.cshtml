@@ -1,0 +1,28 @@
+@model ConfirmDeleteViewModel
+
+<span id="deleteSpan_@Model.ModalId">
+	<a href="#"
+	   onclick="confirmDelete('@Model.ModalId', true); return false;"
+	   class="inline-flex items-center justify-center text-1xl hover:scale-110 transition">
+		🗑
+	</a>
+</span>
+
+<span id="confirmDeleteSpan_@Model.ModalId" class="hidden items-center gap-2">
+
+	<span class="text-red-500 font-medium">
+		@Model.Message
+	</span>
+
+	<a href="@Model.DeleteAction"
+	   class="inline-flex items-center gap-1 rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700 transition">
+		✔ Yes
+	</a>
+
+	<a href="#"
+	   onclick="confirmDelete('@Model.ModalId', false); return false;"
+	   class="inline-flex items-center gap-1 rounded bg-gray-600 px-3 py-1 text-white hover:bg-gray-700 transition">
+		✖ No
+	</a>
+
+</span>

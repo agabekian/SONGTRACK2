@@ -1,0 +1,9 @@
+@model Comment
+
+<form id="commentForm" class="form-card">
+	<div class="heading">New Comment</div>
+	<input asp-for="RecordisId" type="hidden" />
+	<input asp-for="Title" placeholder="Title" />
+	<textarea asp-for="Content" placeholder="Comment"></textarea>
+	<button class="heading" type="submit">Post Comment</button>
+</form>

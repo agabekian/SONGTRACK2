@@ -1,0 +1,39 @@
+@model Recordis
+
+<div id="CommentModule" data-recordid="@Model.RecordisId">
+
+    <div class="accordion mt-2">
+        <div class="head">
+            <h5>comments (@Model.Comments.Count)</h5>
+        </div>
+
+        <div>
+
+            <!-- COMMENT LIST -->
+            <div id="Commentlist">
+
+                @foreach (var c in Model.Comments)
+                {
+                <div class="comment flex"> <!-- keep comment keyword used by scripts-->
+                    <em>@c.CreatedAt</em>
+                    <strong>@c.Title</strong>
+                    <p>@c.Content</p>
+                    <button class="delete-comment" data-id="@c.CommentId">
+                        ❌
+                    </button>
+                </div>
+                }
+
+            </div>
+
+            <!-- FORM -->
+            <div class="mt-4">
+                <partial name="_CommentForm"
+                         model="new Comment { RecordisId = Model.RecordisId }" />
+            </div>
+
+
+        </div>
+    </div>
+
+</div>

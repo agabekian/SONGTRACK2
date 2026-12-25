@@ -1,0 +1,138 @@
+@import "tailwindcss";
+
+@layer components {
+    .line-form {
+        @apply max-w-2xl mx-auto shadow-md rounded-xl bg-yellow-100 border-purple-400 px-2 p-6;
+    }
+
+    .btn-primary {
+        @apply px-3 py-1 border rounded bg-gray-50 text-white hover:bg-orange-400;
+    }
+
+    .btn-teal {
+        @apply px-3 py-1 border rounded bg-teal-500 text-white hover:bg-orange-300;
+    }
+
+    .btn-red {
+        @apply px-3 py-1 border rounded bg-red-500 text-white hover:bg-red-300;
+    }
+    
+    .table-entry {
+        @apply  border-purple-400 align-top text-purple-800 px-4 py-4;
+    }
+    
+
+    .basic-outline{
+        @apply rounded-xl border p-4 shadow-lg bg-white;
+    }
+    
+    .outline-yellow {
+        @apply outline-1 rounded-xs outline-green-600 px-1 py-1 tracking-wider uppercase  text-[10px] shadow-lg;
+    }
+    
+    .outline-teal {
+        @apply outline-3 rounded-sm outline-teal-800 px-2 py-2 mb-4
+    }
+    
+    .heading{
+        @apply flex justify-center text-sm font-medium text-gray-500 mt-2 mb-4 tracking-tight;
+    }
+
+    .container {
+        @apply max-w-4xl mx-auto p-4 space-y-6
+    }
+
+    .app-table th {
+        @apply bg-gray-600 px-6 py-1 text-left ;
+    }
+
+    .app-table td {
+        @apply px-6 py-2;
+    }
+
+    .app-table thead {
+        @apply bg-gray-800 text-xs uppercase tracking-wider text-gray-200;
+    }
+
+    /* FORM WRAPPER */
+    .form-card {
+        @apply max-w-2xl mx-auto bg-white shadow-lg rounded-2xl border border-gray-200 p-6;
+    }
+
+    .form-card h1,
+    .form-card h2,
+    .form-card h3 {
+        @apply text-xl font-semibold text-gray-800 mb-6;
+    }
+    
+    .table-bg-dark{
+        @apply rounded-sm  border-2 border-gray-400 bg-gray-600 text-gray-100 hover:bg-gray-600 hover:text-gray-200 shadow-lg;
+    }
+
+    .divide_border{
+        @apply divide-y-2 divide-gray-500;
+    }
+    
+    .filter_box{
+        @apply w-full rounded-sm bg-gray-200 px-3 py-2 text-gray-800 outline-none ring-1 ring-gray-700 focus:ring-cyan-500;
+    }
+    
+    .plus_icon_pin {
+        @apply fixed bottom-4 right-4 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-cyan-500 pb-1 text-4xl leading-none text-white text-shadow-lg hover:bg-cyan-400;
+    }
+    
+    .cell_color_overlay{
+        @apply hover:bg-gray-400/60 transition;
+    }
+    .title_shadowed{
+        @apply rounded-sm px-1 py-1 hover:text-green-300 shadow-md hover:bg-gray-600;
+    }
+    /* LABELS INSIDE FORM */
+    .form-card label {
+        @apply block text-sm font-medium text-gray-700 mb-1;
+    }
+
+    /* INPUTS INSIDE FORM */
+    .form-card input[type="text"],
+    .form-card input[type="email"],
+    .form-card input[type="number"],
+    .form-card input[type="password"],
+    .form-card input[type="date"],
+    .form-card select,
+    .form-card textarea {
+        @apply w-full rounded-lg border border-gray-300 px-3 py-2
+        text-gray-900 bg-white
+        focus:outline-none focus:ring-2 focus:ring-blue-100 focus:border-blue-200
+        transition;
+    }
+
+    .form-card textarea {
+        @apply min-h-30;
+    }
+
+    /* VALIDATION */
+    .form-card .field-validation-error {
+        @apply text-sm text-red-500 mt-1 block;
+    }
+
+    /* HELP TEXT */
+    .form-card small,
+    .form-card .help-text {
+        @apply text-xs text-gray-500 mt-1 block;
+    }
+
+    /* BUTTONS */
+    .form-card input[type="submit"],
+    .form-card button {
+        @apply px-3 py-2 mt-4 border rounded bg-blue-400 text-white hover:bg-orange-400;
+    }
+
+    /* FORM GROUP SPACING (optional helper class) */
+    .form-card .form-group {
+        @apply mb-4;
+    }
+
+    .sticky-yellow {
+        @apply relative bg-yellow-100 border-l-4 border-yellow-400 text-gray-600 p-4 rounded-r-lg shadow-lg rotate-[-1deg];
+    }
+}

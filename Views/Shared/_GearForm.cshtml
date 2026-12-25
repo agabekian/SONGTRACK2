@@ -1,0 +1,35 @@
+@model Gear
+
+<div class="form-card">
+
+<form asp-action="AddTool" method="post">
+
+        <div>
+            <label asp-for="Make"></label>
+            <span asp-validation-for="Make"></span>
+            <input asp-for="Make" />
+        </div>
+
+        <div>
+            <label asp-for="Name"></label>
+            <span asp-validation-for="Name"></span>
+            <input asp-for="Name" />
+        </div>
+
+        <div>
+            <label asp-for="Desc"></label>
+            <span asp-validation-for="Desc"></span>
+            <input asp-for="Desc" />
+        </div>
+
+        <div>
+            <label asp-for="Role"></label>
+            <span asp-validation-for="Role"></span>
+            <input asp-for="Role" />
+        </div>
+
+        <input class="heading" type="submit" value="Add Tool" />
+
+    </form>
+
+</div>

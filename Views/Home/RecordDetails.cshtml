@@ -1,0 +1,155 @@
+@model Recordis
+<!--for date selector-->
+@{
+    var dateMode = Context.Request.Query["dateMode"].ToString();
+    if (string.IsNullOrEmpty(dateMode))
+    {
+        dateMode = "Created";
+    }
+}
+<div class="mx-auto p-4 space-y-6">
+
+    <!-- ================= TRACK HEADER ================= -->
+    <table class="app-table">
+        <thead>
+        <tr>
+            <th>
+                @Model.Title
+                <span>by</span>
+                <span>@Model.Artist</span>
+            </th>
+            <th>DESCRIPTION</th>
+            <th>
+                @* DATE *@
+                <form method="get" class="inline">
+                    <input type="hidden" name="id" value="@Model.RecordisId" />
+
+                    <select name="dateMode"
+                            onchange="this.form.submit()"
+                            class="text-xs border rounded px-1 py-0.5 ml-2">
+
+                        <option value="Created" selected="@(dateMode == "Created")">
+                            Posted on
+                        </option>
+
+                        <option value="Updated" selected="@(dateMode == "Updated")">
+                            Updated at
+                        </option>
+                    </select>
+                </form>
+            </th>
+            <th>TOOLS USED</th>
+
+            <th>
+                <span class="text-2xl">🔧</span>
+            </th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr>
+            <td>
+                @if (Model.MediaFilePath != null)
+                {
+                    var parts = Model.MediaFilePath.Split("wwwroot");
+                    var url = parts.Length > 1 ? parts[1].Replace("\\", "/") : Model.MediaFilePath;
+
+                    <p>@url @Model.Length</p>
+
+                    <audio controls>
+                        <source src="@url" type="audio/mpeg">
+                    </audio>
+                }
+                else
+                {
+                    <p>no path found</p>
+                }
+            </td>
+            <td>@Model.Desc</td>
+
+            <!-- ================= DATE ================= -->
+            <td>
+                @(dateMode == "Updated"
+                    ? Model.UpdatedAt
+                    : Model.CreatedAt)
+            </td>
+            
+            <!-- display gear assosiated with track-->
+            <td>
+                @foreach (var g in Model.Gears ?? Enumerable.Empty<dynamic>())
+                {
+                    <div class="group sticky-yellow">
+                        <a href="/gear/info/@g.GearId">@g.Gear.Make @g.Gear.Name</a>
+
+                        <a href="/delete/@Model.RecordisId/@g.ConnectId"
+                           class="opacity-0 group-hover:opacity-100 text-red-500">
+                            ❌
+                        </a>
+                    </div>
+                }
+            </td>
+
+            <td>
+                <!-- ================= META ACTIONS ================= -->
+                <div class="flex gap-4">
+                    @* <a class="basic-outline" href="/comment/track/@Model.RecordisId">💬</a> *@
+                    <a class="basic-outline" href="/edit/track/@Model.RecordisId">✏️</a>
+                    <button class="btn-teal" href="/edit/track/add-version/@Model.RecordisId/">Add Version</button>
+
+                    @* <partial name="_DeleteConfirm" model="@Model"/> *@
+                </div>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+
+
+
+
+
+        <!-- ================= COMMENTS ================= -->
+        <partial name="_CommentsModule" model="@Model"/>
+    </div>    <!-- ================= VERSIONS ================= -->
+    <div class="accordion">
+        <div class="head">
+            <h5>versions (@Model.Aversions.Count)</h5>
+        </div>
+
+        <div class="content">
+
+            @if (Model.Aversions?.Any() == true)
+            {
+            foreach (var v in Model.Aversions)
+            {
+            if (v.MediaFilePath != null)
+            {
+            var trimPath = v.MediaFilePath.Split("wwwroot")[1];
+
+            <div class="relative flex flex-col gap-2 sticky-yellow p-3">
+
+                <!-- close button -->
+                <a href="/version/delete/@Model.RecordisId/@v.AversionId"
+                   class="absolute top-2 right-2 text-red-500 hover:text-red-700">
+                    ❌
+                </a>
+
+                <div>@v.Title</div>
+                <div>@v.Length</div>
+
+                <audio controls>
+                    <source src="@trimPath" type="audio/mpeg">
+                </audio>
+
+            </div>
+            }
+            }
+            }
+            else
+            {
+            <p class="sticky-yellow">no versions added/exist</p>
+            }
+
+        </div>
+    </div>
+

@@ -1,0 +1,65 @@
+@model Recordis
+
+
+<!-- LENGTH (hidden) -->
+<div class="hidden">
+    <span asp-validation-for="Length"></span>
+    <label asp-for="Length"></label>
+    <input asp-for="Length">
+</div>
+
+<div class="form-card">
+<!-- TITLE -->
+<div>
+    <label asp-for="Title">
+        Title
+    </label>
+
+    <span asp-validation-for="Title"></span>
+
+    <input asp-for="Title">
+    
+    <label asp-for="Artist">Artist</label>
+
+    <span asp-validation-for="Artist"></span>
+
+    <input asp-for="Artist">
+
+    <label asp-for="Desc">Description</label>
+
+    <span asp-validation-for="Desc"></span>
+
+    <textarea asp-for="Desc" placeholder="notes:">
+
+</textarea>
+</div>
+
+<!-- HIDDEN METADATA -->
+<div class="hidden">
+    <span asp-validation-for="MediaFilePath"></span>
+    <label asp-for="MediaFilePath"></label>
+    <input asp-for="MediaFilePath">
+</div>
+
+<div class="hidden">
+    <span asp-validation-for="FileName"></span>
+    <label asp-for="FileName"></label>
+    <input asp-for="FileName">
+</div>
+
+<!-- FILE UPLOAD -->
+
+    <label>
+        Upload File
+    </label>
+
+    <input type="file" name="uploadFile"> 
+    <div>
+        <!-- button text for new entry or update-->
+        @{
+            var buttonText = ViewData["Text"] as string ?? "Submit";
+        }
+        <input type="submit" value="@buttonText"/>
+    </div>
+</div>
+

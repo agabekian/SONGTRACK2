@@ -1,0 +1,152 @@
+@model List<Recordis>
+@using FileTypeChecker
+@using FileTypeChecker.Extensions;
+@using FileTypeChecker.Types;
+@using System.IO;
+
+
+<a href="/new-track/" class="plus_icon_pin"> + </a>
+    <div id="sortable_table_wrapper">
+        <!-- SEARCH -->
+        <input
+            class="search filter_box"
+            placeholder="Filter">
+
+        <!-- TABLE -->
+        <div class="table-bg-dark">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th class="sort" data-sort="nums">#</th>
+                        <th class="sort" data-sort="title">TITLE</th>
+                        <th class="sort" data-sort="artist">ARTIST</th>
+                        <th class="sort" data-sort="filesize">FILESIZE</th>
+                        <th class="sort" data-sort="tools">TOOLS</th>
+                        <th class="sort" data-sort="comments">COMMENTS</th>
+                        <th class="sort" data-sort="versions">VERSIONS</th>
+                        <th class="sort" data-sort="postdate">POST DATE</th>
+                        <th>ACTIONS</th>
+                    </tr>
+                </thead>
+                <tbody class="list divide_border">
+                @{
+                int i = 1;
+                foreach (Recordis t in @Model)
+                {
+                    string sr = null;
+                    if (t.MediaFilePath != null)
+                    {
+                        var cut = t.MediaFilePath.Split("wwwroot");
+                        sr = cut.Length > 1 ? cut[1] : null; // Ensure there is a valid split
+                    }
+                <tr class="cell_color_overlay">
+                    <td scope="row">
+                        @i
+                        @try
+                        {
+                        using (var fileStream = File.OpenRead(t.MediaFilePath))
+                        {
+                        if (!FileTypeValidator.IsTypeRecognizable(fileStream))
+                        {
+                        Console.WriteLine("Unknown file type");
+                        }
+                        else
+                        {
+                        fileStream.Position = 0;
+
+                        var fileType = FileTypeValidator.GetFileType(fileStream);
+
+                        <audio controls preload="metadata">
+                            <source src="@Url.Content(sr)">
+                            Your browser does not support audio playback.
+                        </audio>
+
+                        fileStream.Position = 0;
+
+                        if (fileStream.IsImage())
+                        {
+                        <a href="/track/play/@t.RecordisId">
+                            <img src="@Url.Content(sr)" alt="@t.Title"
+                                 width=30%
+                                 ;>
+                        </a>
+                        }
+                        }
+                        }
+                        }
+                        catch (DirectoryNotFoundException dirEx)
+                        {
+                        Console.WriteLine("Dashboard error " + dirEx.Message);
+                        <div class="alert alert-danger" role="alert">
+                            Error loading file. Please try again later.
+                        </div>
+                        }
+                        
+                    </td>
+                    <td>
+                        <a class="title title_shadowed" href="/track/@t.RecordisId">@t.Title</a>
+                    </td>
+                    <td class="artist">@t.Artist</td>
+                    <td class="filesize text-xs">@t.Length</td>
+                    <td class="tools"> @* displays tools used by entry *@
+                        @foreach (var g in t.Gears)
+                            {
+                                <a href="/gear/info/@g.GearId/" class="outline-yellow">
+                                    @g.Gear.Name
+                                </a>
+						    @*Render a non-breaking space*@
+                                    @Html.Raw("&nbsp;")
+                            }
+                    </td>
+                    <td class="comments" data-count>@t.Comments.Count</td>
+                    <td>@(t.Aversions?.Count ?? 0)</td>
+                    <td class="postdate text-xs">@t.CreatedAt</td>
+                    <td>
+                        @* <a href="/comment/track/@t.RecordisId/" class="text-2xl">🗨</a> *@
+                        <a href="/edit/track/@t.RecordisId" class="text-1xs">🖊</a>
+
+                        <button type="button"
+                                onclick="const btn=this; 
+                                const m=document.getElementById('commentModal-@t.RecordisId'); 
+                                m.classList.remove('hidden'); 
+                                m.querySelector('form')?.addEventListener('submit', () => { 
+                                    m.classList.add('hidden'); 
+                                    const td=btn.closest('tr')?.querySelector('[data-count]'); 
+                                    if(td) td.textContent=(parseInt(td.textContent,10)||0)+1; }, { once: true });"
+                                class="text-1xl">
+                            💬
+                        </button>
+                        
+                        <!-- DELETE ENTRY LOGIC - mirrored in RecordEdit -->
+                        @{
+                            var deleteModel = new ConfirmDeleteViewModel
+                            {
+                                ItemId = t.RecordisId,
+                                ModalId = $"delete-{t.RecordisId}",
+                                Message = $"Delete '{t.Title}' from database?",
+                                DeleteAction = $"/delete/track/{t.RecordisId}"
+                            };
+                        }
+                        <partial name="_DeleteConfirm" model="deleteModel"/>
+                        
+                        <partial name="_TrackCommentModal" model="@t.RecordisId"/>
+                    </td>
+                </tr>
+                i++;
+                }
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+@section Scripts
+{
+<script>
+    const options = {
+        valueNames: ['title', 'artist', 'filesize', 'tools', 'postdate', 'versions', 'comments', 'nums']
+    };
+    const sortable_table_wrapper = new List('sortable_table_wrapper', options);
+    sortable_table_wrapper.sort('name', {order: 'asc'});
+</script>
+}

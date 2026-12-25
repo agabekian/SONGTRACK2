@@ -1,0 +1,8 @@
+@model int
+<div id="commentModal-@Model" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/50">
+	
+	<div onclick="event.stopPropagation()"> 
+		@* class="rounded-lg shadow-xl p-6 w-auto max-w-lg relative" *@
+		<partial name="_CommentForm" model="@(new Comment { RecordisId = Model })"/>
+	</div>
+</div>

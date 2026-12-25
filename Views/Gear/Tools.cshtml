@@ -1,0 +1,72 @@
+@model List<Gear>
+
+    <div id="sortable_table_wrapper">
+        <a href="/new-tool-form/" class="plus_icon_pin"> + </a>
+        
+        <!-- SEARCH -->
+        <input class="search filter_box "placeholder="Filter"/>
+
+        <!-- TABLE -->
+        <div class="table-bg-dark">
+            <table class="app-table">
+                <thead>
+                    <tr>
+                        <th class="sort" data-sort="name">NAME</th>
+                        <th class="sort" data-sort="notes">NOTES</th>
+                        <th class="sort" data-sort="role">ROLES</th>
+                        <th><span class="text-2xl">🔧</span></th>
+                    </tr>
+                </thead>
+
+                <tbody class="list divide_border">
+                @foreach (var tool in @Model)
+                {
+                <tr class="cell_color_overlay">
+                    <td>
+                        <a class="name uppercase" href="/gear/info/@tool.GearId">
+                            <b>@tool.Make</b>
+                            <b>@tool.Name</b>
+                        </a>
+                    </td>
+                    <td class="notes">@tool.Desc</td>
+                    <td class="role">@tool.Role</td>
+                    
+                    <!-- EDIT -->
+                    <td class="table-entry">
+                        <a href="/gear/@tool.GearId/">
+                            <span class="text-1xl">✏️</span>
+                        </a>
+
+                        <!-- DELETE ENTRY LOGIC -->
+                        @{
+                        var deleteModel = new ConfirmDeleteViewModel
+                            {
+                                ItemId = tool.GearId,
+                                ModalId = $"delete-{tool.GearId}",
+                                Message = $"This will delete {tool.Name}?",
+                                DeleteAction = $"/tools/{tool.GearId}/del"
+                            };
+                        }
+                        <partial name="_DeleteConfirm" model="deleteModel"/>
+
+                    </td>
+                </tr>
+                }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+@section Scripts
+{
+<script>
+    const options = {
+        valueNames: ['name', 'role', 'notes']
+    };
+
+    const sortable_table_wrapper =
+        new List('sortable_table_wrapper', options);
+
+    sortable_table_wrapper.sort('name', {order: 'asc'});
+</script>
+}

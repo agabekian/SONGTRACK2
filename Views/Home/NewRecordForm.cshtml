@@ -1,0 +1,17 @@
+@model Recordis
+
+
+<div class="heading">
+	New Entry
+</div>
+
+
+<form id="MyForm"
+      asp-action="submitTrack"
+      asp-controller="Home"
+      method="post"
+      enctype="multipart/form-data">
+	
+	<partial name="_TrackForm"/>
+
+</form>

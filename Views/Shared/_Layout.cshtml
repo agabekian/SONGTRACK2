@@ -1,0 +1,48 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+@* global injection point *@
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>@ViewData["Title"]songtrack</title>
+    <link rel="stylesheet" href="~/css/output.css"/>
+
+    @* <link href="https://use.fontawesome.com/releases/v5.6.3/css/all.css" rel="stylesheet" *@
+    @*       integrity="sha384-UHRtZLI+pbxtHCWp1t77Bi1L4ZtiqrqD80Kn4Z8NTSRyMA2Fd33n5dQ8lWUE00s/" crossorigin="anonymous"> *@
+
+    <!-- custom title bar icon below -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/x.png">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+
+    <!--sorting/filtering-->
+    <script src="~/js/list.js"></script>
+
+    <!--JS -->
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+</head>
+
+<body>
+<div>
+    <partial name="_toolbar"/>
+</div>
+<main role="main">
+    @RenderBody()
+</main>
+
+
+@if (IsSectionDefined("Scripts"))
+{
+@RenderSection("Scripts", required: false)
+}
+<environment names="Development">
+    <link rel="stylesheet" href="~/css/MyCss.css"/>
+</environment>
+
+
+
+
+</body>
+
+</html>

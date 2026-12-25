@@ -1,0 +1,48 @@
+@model Gear
+
+<div class="heading">
+    Edit Tool
+</div>
+
+<div class="form-card">
+
+    <form asp-action="UpdateGear"
+          asp-route-id="@Model.GearId"
+          asp-controller="Gear"
+          method="post">
+
+        <!-- Make -->
+        <div>
+            <label asp-for="Make"></label>
+            <input asp-for="Make"/>
+            <span asp-validation-for="Make"></span>
+        </div>
+
+        <!-- Title -->
+        <div>
+            <label asp-for="Name"></label>
+            <input asp-for="Name"/>
+            <span asp-validation-for="Name"></span>
+        </div>
+
+        <!-- Description -->
+        <div>
+            <label asp-for="Desc"></label>
+            <input asp-for="Desc"/>
+            <span asp-validation-for="Desc"></span>
+        </div>
+
+        <!-- Role -->
+        <div>
+            <label asp-for="Role"></label>
+            <input asp-for="Role"/>
+            <span asp-validation-for="Role"></span>
+        </div>
+
+        <!-- Submit -->
+        <input class="heading" type="submit" value="Update"/>
+
+    </form>
+
+
+</div>

@@ -1,0 +1,24 @@
+@model Connect
+
+<div class="card">
+    Add tool/person to the track
+
+    @{
+        var x = @ViewBag.theSong.Gears;
+    }
+    @if(x!=null){
+        @foreach(var g in x){
+        <p>@g.Gear.Name</p>
+        }
+    }
+    <form asp-action="ConnectTool" asp-route-trackId="@ViewBag.theSong.RecordisId" method="post">
+        <label asp-for="Gear"></label>
+        <select asp-for="GearId">
+            @foreach (var item in ViewBag.AllGear )
+            {
+            <option value="@item.GearId">@item.Name</option>
+            }
+        </select>
+        <input type="submit" value="Add">
+    </form>
+</div>

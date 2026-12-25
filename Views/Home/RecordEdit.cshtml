@@ -1,0 +1,40 @@
+@model FormWrapper
+
+<div class="heading">Edit Entry</div>
+<div class="form-card">
+    <form
+        asp-action="UpdateRec"
+        asp-route-id="@Model.RecForm.RecordisId"
+        asp-controller="Home"
+        method="post">
+
+        @{
+            var vd = new ViewDataDictionary(ViewData);
+            vd["Text"] = "Update Entry";
+        }
+
+        <partial name="_TrackForm"
+                 model="@Model.RecForm"
+                 view-data="vd" />
+        
+        @* <button type="submit">Update Entry</button> *@
+
+
+    @{
+    var deleteModel = new ConfirmDeleteViewModel
+    {
+    ItemId = Model.RecForm.RecordisId,
+    ModalId = $"delete-{Model.RecForm.RecordisId}",
+    Message = $"Delete '{Model.RecForm.Title}' from databse?",
+    DeleteAction = $"/delete/track/{Model.RecForm.RecordisId}"
+    };
+    }
+    <partial name="_DeleteConfirm" model="deleteModel"/>
+    </form>
+    <div class="col-sm-12 mt-4">
+        <partial name="_AddGearToTrack" model="@Model.ConnectForm"/>
+    </div>
+
+
+</div>
+<script src="~/js/site.js"></script>
