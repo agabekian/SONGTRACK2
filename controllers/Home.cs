@@ -100,6 +100,7 @@ namespace cSharp2022
         [HttpGet("/edit/track/add-version/{recId:int}")]
         public IActionResult DisplayAddVersionForm(int recId)
         {
+            System.Console.WriteLine("ADDING a VERSION");
             ViewBag.RecordisId = recId;
             return View("AddVForm");
         }

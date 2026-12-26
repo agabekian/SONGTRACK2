@@ -23,7 +23,7 @@
     
 
     .basic-outline{
-        @apply rounded-xl border p-4 shadow-lg bg-white;
+        @apply rounded-md border p-1 shadow-lg bg-teal-800 text-gray-100;
     }
     
     .outline-yellow {
@@ -67,6 +67,10 @@
     
     .table-bg-dark{
         @apply rounded-sm  border-2 border-gray-400 bg-gray-600 text-gray-100 hover:bg-gray-600 hover:text-gray-200 shadow-lg;
+    }
+    
+    .card_custom{
+        @apply rounded-xl border p-4 shadow-lg bg-white;
     }
 
     .divide_border{
@@ -133,6 +137,6 @@
     }
 
     .sticky-yellow {
-        @apply relative bg-yellow-100 border-l-4 border-yellow-400 text-gray-600 p-4 rounded-r-lg shadow-lg rotate-[-1deg];
+        @apply relative bg-yellow-100 border-l-4 border-yellow-400 text-gray-600 p-4 rounded-r-lg shadow-lg rotate-[-.001deg];
     }
 }

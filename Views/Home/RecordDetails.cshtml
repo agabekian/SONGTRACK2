@@ -94,22 +94,24 @@
                 <div class="flex gap-4">
                     @* <a class="basic-outline" href="/comment/track/@Model.RecordisId">💬</a> *@
                     <a class="basic-outline" href="/edit/track/@Model.RecordisId">✏️</a>
-                    <button class="btn-teal" href="/edit/track/add-version/@Model.RecordisId/">Add Version</button>
-
+                    <a class="basic-outline" href="/edit/track/add-version/@Model.RecordisId">
+                        +version
+                    </a>
                     @* <partial name="_DeleteConfirm" model="@Model"/> *@
+                    <a class="basic-outline" id="commentsButton">+comment</a>
                 </div>
             </td>
         </tr>
         </tbody>
     </table>
-
-
-
-
-
-
+    
         <!-- ================= COMMENTS ================= -->
-        <partial name="_CommentsModule" model="@Model"/>
+    <div id="commentsContainer" style="display:none;">
+            <partial name="_CommentForm" model="new Comment { RecordisId = Model.RecordisId }" />
+    </div>
+    <partial name="_CommentsModule" model="@Model"/>
+ 
+
     </div>    <!-- ================= VERSIONS ================= -->
     <div class="accordion">
         <div class="head">
@@ -125,31 +127,46 @@
             if (v.MediaFilePath != null)
             {
             var trimPath = v.MediaFilePath.Split("wwwroot")[1];
-
-            <div class="relative flex flex-col gap-2 sticky-yellow p-3">
-
+                <div class="relative  sticky-yellow p-3">
                 <!-- close button -->
-                <a href="/version/delete/@Model.RecordisId/@v.AversionId"
-                   class="absolute top-2 right-2 text-red-500 hover:text-red-700">
-                    ❌
-                </a>
-
-                <div>@v.Title</div>
-                <div>@v.Length</div>
-
-                <audio controls>
-                    <source src="@trimPath" type="audio/mpeg">
-                </audio>
-
-            </div>
+                    @* <a href="/version/delete/@Model.RecordisId/@v.AversionId" *@
+                    @*    class="absolute top-2 right-2 text-red-500 hover:text-red-700"> *@
+                    @*     ❌ *@
+                    @* </a> *@
+                    <div class="flex justify-around">
+                        <div class="">@v.Title</div>
+                        <div>@v.Length</div>
+                        <audio controls>
+                            <source src="@trimPath" type="audio/mpeg">
+                        </audio>
+                        <!-- DELETE ENTRY LOGIC -->
+                        @{
+                            var deleteModel = new ConfirmDeleteViewModel
+                            {
+                                ItemId = v.AversionId,
+                                ModalId = $"delete-{v.AversionId}",
+                                Message = $"This will delete {v.Title}?",
+                                DeleteAction = $"/version/delete/{Model.RecordisId}/{v.AversionId}"
+                            };
+                        }
+                        <partial name="_DeleteConfirm" model="deleteModel"/>
+                    </div>
+                </div>
             }
             }
             }
             else
             {
-            <p class="sticky-yellow">no versions added/exist</p>
+                <p class="sticky-yellow">no versions added/exist</p>
             }
 
         </div>
     </div>
-
+<script>
+        document.getElementById("commentsButton").addEventListener("click", function () {
+        const container = document.getElementById("commentsContainer");
+        
+        container.style.display = container.style.display === "none" ? "block" : "none";
+        });
+    
+</script>
